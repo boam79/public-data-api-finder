@@ -45,7 +45,7 @@ const RefineInputSchema = z.object({
     z.object({
       title: z.string(),
       provider: z.string(),
-      type: z.enum(["API", "FILE", "UNKNOWN"]),
+      type: z.enum(["API", "FILE", "STD", "UNKNOWN"]),
       updateCycle: z.string(),
       reason: z.string(),
       score: z.number(),
