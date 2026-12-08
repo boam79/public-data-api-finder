@@ -104,6 +104,13 @@ export async function fetchWithRetry(
       lastError = isTimeout
         ? new Error(`요청 타임아웃 (${timeoutMs}ms 초과)`)
         : err;
+      // 앞선 시도에서 받은 HTTP 상태가 마지막 타임아웃/네트워크 오류에 가려지지 않게 남긴다
+      if (lastResponse && lastError instanceof Error) {
+        lastError = new Error(
+          `${lastError.message}; 이전 시도 HTTP ${lastResponse.status}`,
+          { cause: lastError.cause }
+        );
+      }
 
       if (!retryOn(lastError)) throw lastError;
 

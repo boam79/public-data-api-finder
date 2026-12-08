@@ -13,15 +13,14 @@ const detailUrl = "https://www.data.go.kr/data/15006969/standard.do";
 const fixtureFetch = `
 globalThis.fetch = async (input, init) => {
   const url = new URL(input);
-  if (url.origin === "https://api.odcloud.kr" &&
-      url.pathname === "/api/GetSearchDataList/v1/searchData" &&
-      url.searchParams.get("serviceKey") === "fixture-key" && init.method === "POST") {
-    return Response.json({ statusCode: 200, result: { data: [{
-      dataId: "15006969",
+  if (url.origin === "https://apis.data.go.kr" &&
+      url.pathname === "/AAAAAAA/GetSearchDataList/v2/search" &&
+      url.searchParams.get("serviceKey") === "fixture-key" && init.method === "GET") {
+    return Response.json({ result: { data: [{
       dataName: "버스 정류장 표준데이터",
       dataType: "STD",
       organization: "테스트 기관",
-      detailPageUrl: "${detailUrl}",
+      detailPageUrl: "${detailUrl.replace("www.", "")}",
     }] }});
   }
   if (url.href === "https://www.data.go.kr/catalog/15006969/standard.json") {

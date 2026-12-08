@@ -43,11 +43,11 @@ AI: "국토교통부_버스위치정보조회서비스 API를 추천합니다. �
 │  └───────────────────────┬───────────────────────────┘  │
 │                          │ 지수 백오프 재시도              │
 └──────────────────────────┼──────────────────────────────┘
-                           │ HTTPS POST (JSON)
+                           │ HTTPS GET (쿼리 파라미터)
                            ▼
 ┌─────────────────────────────────────────────────────────┐
-│   공공데이터활용지원센터_공공데이터포털 검색 서비스 (ID: 15112888)  │
-│       api.odcloud.kr/api/GetSearchDataList/v1/searchData  │
+│     공공데이터활용지원센터_검색서비스 v2 (ID: 15160586)     │
+│    apis.data.go.kr/AAAAAAA/GetSearchDataList/v2/search    │
 └─────────────────────────────────────────────────────────┘
 ```
 
@@ -99,7 +99,7 @@ AI: "국토교통부_버스위치정보조회서비스 API를 추천합니다. �
       "title": "대전광역시 문화축제 정보",
       "provider": "대전광역시",
       "type": "API",
-      "updateCycle": "2024-11-12",
+      "updateCycle": "미확인",
       "score": 72,
       "reason": "'축제', '행사', '문화행사'와(과) 관련됩니다. OpenAPI 형태로 직접 호출 가능합니다. 대전광역시 제공.",
       "detailUrl": "https://www.data.go.kr/data/15006969/openapi.do"
@@ -112,7 +112,7 @@ AI: "국토교통부_버스위치정보조회서비스 API를 추천합니다. �
 
 ### 2. `get_dataset_detail`
 
-추천된 데이터셋의 **실제 API 명세를 상세 조회**합니다. data.go.kr 상세 페이지에서 Swagger spec을 자동 파싱해 호출에 필요한 정보를 모두 반환합니다.
+추천된 데이터셋의 **상세 메타데이터를 조회**합니다. data.go.kr의 Schema.org 카탈로그(`/catalog/{id}/*.json`)를 사용하므로 검색서비스 인증키가 필요하지 않습니다. 엔드포인트·파라미터 명세는 반환되는 `swaggerUrl`을 브라우저에서 확인합니다.
 
 **파라미터**
 
@@ -124,23 +124,14 @@ AI: "국토교통부_버스위치정보조회서비스 API를 추천합니다. �
 
 ```json
 {
-  "title": "공공데이터 포털 검색 서비스",
-  "baseUrl": "https://api.odcloud.kr/api",
-  "endpoints": [
-    {
-      "method": "POST",
-      "path": "/GetSearchDataList/v1/searchData",
-      "summary": "데이터셋 검색",
-      "parameters": [
-        { "name": "keyword", "in": "body", "required": false, "type": "string", "description": "검색어" },
-        { "name": "page",    "in": "body", "required": false, "type": "integer", "description": "페이지 번호" },
-        { "name": "size",    "in": "body", "required": false, "type": "integer", "description": "결과 수" }
-      ]
-    }
-  ],
-  "authMethod": "쿼리 파라미터: serviceKey",
-  "swaggerUrl": "https://infuser.odcloud.kr/api/stages/43698/api-docs",
-  "detailPageUrl": "https://www.data.go.kr/data/15112888/openapi.do"
+  "title": "부산광역시_버스정보안내기 현황",
+  "provider": "부산광역시 / 담당부서 / 전화번호",
+  "baseUrl": "",
+  "endpoints": [],
+  "authMethod": "공공데이터포털 인증키(serviceKey) — 활용 신청 후 data.go.kr 마이페이지에서 발급",
+  "swaggerUrl": "https://www.data.go.kr/data/15034014/openapi.do",
+  "detailPageUrl": "https://www.data.go.kr/data/15034014/openapi.do",
+  "note": "설명, 응답 형식, 업데이트 주기, 라이선스, 최근 수정일, 태그"
 }
 ```
 
@@ -156,10 +147,7 @@ AI: "국토교통부_버스위치정보조회서비스 API를 추천합니다. �
 |----------|------|------|------|
 | `query` | string | ✅ | 검색 키워드 |
 | `page` | number | ❌ | 페이지 번호 (기본 1) |
-| `limit` | number | ❌ | 결과 수 (기본 10) |
-| `dataType` | string[] | ❌ | 필터: `["API"]`, `["FILE"]`, `["API","FILE","STD"]` |
-| `brm` | string | ❌ | 분류체계 필터 (예: "문화관광", "교통물류") |
-| `updatedAfter` | string | ❌ | 수정일 이후 필터 (YYYY-MM-DD) |
+| `limit` | number | ❌ | 결과 수 (기본 10, 최대 50) |
 
 ---
 
@@ -192,10 +180,18 @@ AI: "국토교통부_버스위치정보조회서비스 API를 추천합니다. �
 
 - **Node.js** 18 이상
 - **pnpm** 8 이상
-- **공공데이터포털 검색 서비스 API 키**
+- **공공데이터포털 검색서비스 API 키**
   1. [data.go.kr](https://www.data.go.kr) 회원가입 후 로그인
-  2. [공공데이터활용지원센터_공공데이터포털 검색 서비스 (ID: 15112888)](https://www.data.go.kr/data/15112888/openapi.do) 활용 신청
-  3. 마이페이지 → 데이터 활용 → Open API → 개발계정 상세보기에서 **일반 인증키(Encoding)** 복사
+  2. [공공데이터활용지원센터_검색서비스 (ID: 15160586)](https://www.data.go.kr/data/15160586/openapi.do) 활용 신청
+  3. 마이페이지 → 데이터 활용 → Open API → 개발계정 상세보기에서 **일반 인증키**(Encoding 권장, Decoding도 가능) 복사
+
+> 옛 검색 서비스(ID: 15112888)는 포털에서 삭제되었습니다. 기존 사용자는 15160586을 **새로 활용 신청**해야 합니다. 개발계정의 신청 가능 트래픽은 10,000이며(일일 호출 한도), `recommend_public_apis_for_idea`는 한 번에 키워드·기관 수만큼(보통 5회 이상) 호출합니다.
+
+### 검색서비스 v2의 제약
+
+- 응답에 **업데이트 주기** 필드가 없어 `updateCycle`은 `"미확인"`입니다. 따라서 `realtimePreferred`와 업데이트 주기 점수는 결과 순위를 거의 바꾸지 않습니다.
+- 응답에 데이터 식별자 필드가 없어 상세 URL에서 추출합니다.
+- 표준데이터(STD)는 제공기관이 비어 있어 `"미상"`으로 표시됩니다.
 
 ---
 
@@ -273,7 +269,7 @@ Claude Desktop을 재시작하면 도구가 활성화됩니다.
 ## 개발
 
 ```bash
-pnpm test    # vitest 단위 테스트 (20개)
+pnpm test    # vitest 단위 테스트
 pnpm build   # TypeScript 컴파일
 pnpm dev     # 변경 감지 자동 재빌드
 ```
@@ -289,10 +285,10 @@ pnpm dev     # 변경 감지 자동 재빌드
 | 스키마 검증 | zod |
 | 테스트 | vitest |
 | 패키지 관리 | pnpm |
-| 데이터 소스 | 공공데이터포털 검색 서비스 (ID: 15112888) |
+| 데이터 소스 | 공공데이터활용지원센터_검색서비스 v2 (ID: 15160586) |
 | 인증 | serviceKey 쿼리 파라미터 |
 | 캐시 | in-memory Map (TTL 차등 적용) |
-| 오류 처리 | 지수 백오프 재시도 (최대 3회) |
+| 오류 처리 | 검색: 15초 타임아웃, 5xx·네트워크 오류 1회 재시도, HTTP 상태와 원인 표시 |
 
 ---
 
@@ -300,6 +296,7 @@ pnpm dev     # 변경 감지 자동 재빌드
 
 | 버전 | 날짜 | 주요 변경 사항 |
 |------|------|---------------|
+| **v1.6.0** | 2026-12-08 | **검색서비스 v2 이전** (ID: 15112888→**15160586**) — GET/쿼리 파라미터 방식, 문자열 응답 필드 변환, 오류에 HTTP 상태·원인 표시, 타임아웃 8초→15초(최대 2회 시도), Encoding/Decoding 키 모두 지원 |
 | **v1.5.0** | 2026-04-19 | **파싱 오류/관련성 수정** — `get_dataset_detail` SPA 한계 해결(`/catalog/{id}/openapi.json` 방식으로 교체), 최소 점수 임계값(15점) 필터로 무관한 결과 제거, `K-Startup`/`R&D` 특수문자 키워드 정제(HTTP 500 방지), 도메인 확장 추가(나라장터/KOSIS/창업/조달) |
 | **v1.4.0** | 2026-04-16 | **검색 범위 확장** — `dataType` 기본값 `["API"]`→`["FILE","API","STD"]`로 확장, 검색 키워드 3→5개, `size` 10→20, 기관명 자동 감지(`organizations` 필터), FILE/STD 타입 점수화 반영, 도메인 확장 사전 강화 (의료/기관) |
 | v1.3.1 | 2026-04-16 | README 상세화 — 점수화 알고리즘 표, 캐시 전략, 설치/설정 가이드, 도구별 파라미터 상세 기술 |
