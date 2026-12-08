@@ -39,16 +39,18 @@ function resolveDetailUrl(raw: RawSearchItem): string {
 }
 
 function resolveUpdateCycle(raw: RawSearchItem): string {
-  return raw.cycle ?? raw.lastUpdtDt ?? "미확인";
+  // 검색서비스 v2 응답에는 업데이트 주기 필드가 없다
+  return raw.cycle || "미확인";
 }
 
 let idCounter = 0;
 
 export function normalizeDataset(raw: RawSearchItem): NormalizedDataset {
   return {
-    id: raw.id ?? `gen-${++idCounter}`,
+    id: raw.id || `gen-${++idCounter}`,
     title: (raw.title ?? "제목 없음").trim(),
-    provider: (raw.orgNm ?? "미상").trim(),
+    // 표준데이터(STD)는 제공기관이 빈 문자열로 온다
+    provider: raw.orgNm?.trim() || "미상",
     type: resolveType(raw),
     description: (raw.description ?? "").trim(),
     updateCycle: resolveUpdateCycle(raw),
